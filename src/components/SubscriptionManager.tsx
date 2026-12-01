@@ -22,10 +22,17 @@ import {
   BADGE_VARIANT,
   Stack,
 } from '@donotdev/components';
-import { SUBSCRIPTION_STATUS, useTranslation } from '@donotdev/core';
+import {
+  SUBSCRIPTION_STATUS,
+  formatDate,
+  useTranslation,
+} from '@donotdev/core';
 
 import { useBillingAuth } from '../useBillingAuth';
 import { useStripeBilling } from '../useStripeBilling';
+
+/** Numeric date (the `toLocaleDateString()` layout), in the app's zone (`formatDate`). */
+const NUMERIC_DATE = { year: 'numeric', month: 'numeric', day: 'numeric' } as const;
 
 // Lazy load @donotdev/auth - package is optional
 
@@ -98,7 +105,7 @@ export function SubscriptionManager({
   onCancelSuccess,
   onPlanChangeSuccess,
 }: SubscriptionManagerProps) {
-  const { t } = useTranslation('billing');
+  const { t, language } = useTranslation('billing');
   const authState = useBillingAuth();
   const user = authState.user;
   const cancelSubscription = useStripeBilling('cancelSubscription', authState);
@@ -116,7 +123,7 @@ export function SubscriptionManager({
     try {
       const result = await cancelSubscription();
       setShowCancelConfirm(false);
-      const endDate = new Date(result.endsAt).toLocaleDateString();
+      const endDate = formatDate(result.endsAt, language, NUMERIC_DATE);
       onCancelSuccess?.(endDate);
     } catch (err) {
       // Error is already handled by the hook's error state
@@ -207,7 +214,7 @@ export function SubscriptionManager({
                 style={{
                   padding: 'var(--gap-md)',
                   border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-lg)',
+                  borderRadius: 'var(--radius-surface)',
                 }}
               >
                 <div>
@@ -235,9 +242,7 @@ export function SubscriptionManager({
                     <span style={{ fontSize: 'var(--font-size-sm)' }}>
                       {t('components.subscriptionManager.ends')}{' '}
                       {subscription?.subscriptionEnd
-                        ? new Date(
-                            subscription.subscriptionEnd
-                          ).toLocaleDateString()
+                        ? formatDate(subscription.subscriptionEnd, language, NUMERIC_DATE)
                         : ''}
                     </span>
                   </Stack>
@@ -278,7 +283,7 @@ export function SubscriptionManager({
                 style={{
                   padding: 'var(--gap-md)',
                   border: '1px solid var(--warning)',
-                  borderRadius: 'var(--radius-lg)',
+                  borderRadius: 'var(--radius-surface)',
                   backgroundColor: 'var(--muted)',
                 }}
               >
@@ -290,9 +295,7 @@ export function SubscriptionManager({
                 >
                   {t('components.subscriptionManager.cancelConfirm', {
                     date: subscription?.subscriptionEnd
-                      ? new Date(
-                          subscription.subscriptionEnd
-                        ).toLocaleDateString()
+                      ? formatDate(subscription.subscriptionEnd, language, NUMERIC_DATE)
                       : '',
                   })}
                 </p>
@@ -334,7 +337,7 @@ export function SubscriptionManager({
                       style={{
                         padding: 'var(--gap-md)',
                         border: '1px solid var(--border)',
-                        borderRadius: 'var(--radius-lg)',
+                        borderRadius: 'var(--radius-interactive)',
                         textAlign: 'start',
                         backgroundColor: 'transparent',
                         cursor: 'pointer',
@@ -388,7 +391,7 @@ export function SubscriptionManager({
                   padding: 'var(--gap-md)',
                   backgroundColor: 'var(--muted)',
                   border: '1px solid var(--destructive)',
-                  borderRadius: 'var(--radius-lg)',
+                  borderRadius: 'var(--radius-surface)',
                 }}
               >
                 <p

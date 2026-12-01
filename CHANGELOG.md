@@ -1,5 +1,11 @@
 # @donotdev/billing
 
+## Unreleased
+
+### Patch Changes
+
+- `SubscriptionManager`: the current-plan, cancel-confirmation and error panels use `--radius-surface` and the plan buttons `--radius-interactive`; they used the undefined `--radius-lg` and drew square.
+
 ## 0.1.45
 
 ### Patch Changes
