@@ -40,6 +40,8 @@ curl https://api.stripe.com/v1/webhook_endpoints -u "$STRIPE_SECRET_KEY:" \
 
 The response's `secret` (`whsec_...`) is the signing secret -> `STRIPE_WEBHOOK_SECRET` in the functions env.
 
+**StripeOrder with `onOrderDisputed`:** add `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`, `charge.dispute.funds_withdrawn`, `charge.dispute.funds_reinstated` to `enabled_events[]`.
+
 **Async payment events are required** for every item type, not only StripeOrder: a session paid by a delayed method (SEPA debit) completes unpaid, and StripePayment / StripeSubscription grant the tier on `checkout.session.async_payment_succeeded`. Apps set up on 0.1.x with `checkout.session.completed` only must add both `async_payment_*` events (`POST /v1/webhook_endpoints/<id>` with `enabled_events[]`).
 
 **Idempotency** is durable and keeps processed events 30 days (Stripe resends events up to 30 days old):
