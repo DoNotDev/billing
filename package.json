@@ -1,6 +1,6 @@
 {
   "name": "@donotdev/billing",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -34,9 +34,9 @@
   },
   "dependencies": {},
   "peerDependencies": {
-    "@donotdev/auth": "^0.3.9",
-    "@donotdev/components": "^0.3.13",
-    "@donotdev/core": "^0.3.14",
+    "@donotdev/auth": "^0.4.0",
+    "@donotdev/components": "^0.4.0",
+    "@donotdev/core": "^0.4.0",
     "lucide-react": "^0.575.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
