@@ -1,6 +1,14 @@
 # @donotdev/billing
 
-## Unreleased
+## 0.5.0
+
+### Patch Changes
+
+- `useBillingAuth` reads `@donotdev/auth` by name (`useAuth`), not as a namespace: the namespace kept the whole auth package in every first load.
+
+## 0.2.0 – 0.4.2
+
+Shipped across 0.2.0 to 0.4.2; not split by release at the time.
 
 ### Patch Changes
 
