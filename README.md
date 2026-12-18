@@ -177,7 +177,7 @@ firebase deploy --only functions
 Every webhook entry point stores processed Stripe events durably, so a redelivered event never runs your hooks twice in a row:
 
 - **Firebase:** Firestore collection `webhook_idempotency`
-- **Supabase:** table `webhook_events` (migration `20250101000005_webhook_events.sql`)
+- **Supabase:** table `webhook_events` (`WEBHOOK_EVENTS_SQL` of `@donotdev/functions`, applied by `dn deploy`)
 - **Vercel:** the store of the `backend` you pass
 
 Delivery is **at least once**: a hook that throws makes the webhook answer non-2xx so Stripe retries, and a hook can run again if the event could not be recorded after it succeeded. Write hooks so a second run is a no-op (key on `orderId` / `ctx.eventId`, or check the state you are about to set).

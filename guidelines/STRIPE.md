@@ -45,7 +45,7 @@ The response's `secret` (`whsec_...`) is the signing secret -> `STRIPE_WEBHOOK_S
 **Async payment events are required** for every item type, not only StripeOrder: a session paid by a delayed method (SEPA debit) completes unpaid, and StripePayment / StripeSubscription grant the tier on `checkout.session.async_payment_succeeded`. Apps set up on 0.1.x with `checkout.session.completed` only must add both `async_payment_*` events (`POST /v1/webhook_endpoints/<id>` with `enabled_events[]`).
 
 **Idempotency** is durable and keeps processed events 30 days (Stripe resends events up to 30 days old):
-- **Supabase:** apply the `webhook_events` migration (CLI template `20250101000005_webhook_events.sql`, or `WEBHOOK_EVENTS_SQL` from `@donotdev/functions/supabase`). Its functions only accept `service_role`; a daily pg_cron job deletes events older than 30 days. Deploy `stripe-webhook` with JWT verification off (`[functions.stripe-webhook] verify_jwt = false`).
+- **Supabase:** `dn deploy` applies the `webhook_events` SQL (`WEBHOOK_EVENTS_SQL`, part of the server SQL of `@donotdev/functions`; no migration to copy). Its functions only accept `service_role`; a daily pg_cron job deletes events older than 30 days. Deploy `stripe-webhook` with JWT verification off (`[functions.stripe-webhook] verify_jwt = false`).
 - **Firebase:** events live in Firestore `webhook_idempotency`. Enable the TTL policy once so expired events are deleted: `gcloud firestore fields ttls update expiresAt --collection-group=webhook_idempotency --enable-ttl --project=<PROJECT_ID>`.
 
 ## 2b. StripeOrder (B2B shop)
