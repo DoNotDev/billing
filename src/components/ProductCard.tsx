@@ -1,5 +1,3 @@
-// packages/features/billing/src/components/ProductCard.tsx
-
 /**
  * @fileoverview ProductCard Component
  * @description Reusable product card component for displaying products with purchase/subscription buttons
@@ -10,6 +8,7 @@
  */
 
 import { Crown, Check } from 'lucide-react';
+import type { CSSProperties } from 'react';
 
 import { Card, Badge, BADGE_VARIANT, Stack } from '@donotdev/components';
 import {
@@ -22,13 +21,65 @@ import {
 import { PurchaseButton } from './PurchaseButton';
 import { SubscriptionButton } from './SubscriptionButton';
 
+const CARD_STYLE: CSSProperties = { position: 'relative' };
+
+const POPULAR_CARD_STYLE: CSSProperties = {
+  position: 'relative',
+  boxShadow: 'var(--shadow-xl)',
+  transform: 'scale(1.05)',
+};
+
+const TITLE_STYLE: CSSProperties = { textAlign: 'center' };
+
+const CROWN_ROW_STYLE: CSSProperties = { marginBottom: 'var(--gap-md)' };
+
+const CROWN_STYLE: CSSProperties = { color: 'var(--warning)' };
+
+const NAME_STYLE: CSSProperties = { fontSize: 'var(--font-size-2xl)' };
+
+const PRICE_STYLE: CSSProperties = {
+  fontSize: 'var(--font-size-3xl)',
+  fontWeight: 700,
+  color: 'var(--primary)',
+};
+
+const PRICE_NOTE_STYLE: CSSProperties = {
+  fontSize: 'var(--font-size-lg)',
+  fontWeight: 400,
+  color: 'var(--muted-foreground)',
+};
+
+const FEATURES_STYLE: CSSProperties = { marginBottom: 'var(--gap-lg)' };
+
+const CHECK_STYLE: CSSProperties = {
+  color: 'var(--success)',
+  marginInlineEnd: 'var(--gap-md)',
+  marginTop: '0.125rem',
+  flexShrink: 0,
+};
+
+const FEATURE_STYLE: CSSProperties = { fontSize: 'var(--font-size-sm)' };
+
+const POPULAR_BADGE_STYLE: CSSProperties = {
+  position: 'absolute',
+  top: '-0.75rem',
+  left: '50%',
+  transform: 'translateX(-50%)',
+};
+
+const POPULAR_CROWN_STYLE: CSSProperties = {
+  width: '0.75rem',
+  height: '0.75rem',
+  marginInlineEnd: '0.25rem',
+};
+
 /** Props for the ProductCard component. */
 export interface ProductCardProps {
   namespace?: string;
-  configKey: string; // Key from stripeFrontConfig (e.g., 'early_bird')
+  configKey: string;
   id: string;
   name: string;
-  price: string; // Display price (e.g., "2,000€")
+  price: string;
   currency: string;
   description: string;
   features: string[];
@@ -61,7 +112,6 @@ export interface ProductCardProps {
 export function ProductCard({
   namespace = 'billing',
   configKey,
-  id,
   name,
   price,
   currency,
@@ -72,51 +122,39 @@ export function ProductCard({
   mode,
   priceId,
   allowPromotionCodes = true,
-  metadata = {},
+  metadata,
   successUrl = '/billing/success',
   cancelUrl = '/purchase',
   className = '',
 }: ProductCardProps) {
   const { t } = useTranslation([namespace, 'billing']);
-  const priceDisplay = price === 'Free' ? 'Free' : price;
-  const intervalText = mode === 'subscription' ? '/month' : '';
+  const intervalText =
+    mode === 'subscription' ? t('billing:components.productCard.perMonth') : '';
 
-  // Smart translation: auto-detects keys vs plain strings
   const translatedName = maybeTranslate(t, name);
   const translatedDescription = maybeTranslate(t, description);
 
-  // Handle features: if it's an array of translation keys, translate them
-  // Otherwise if it's a string key (like "products.earlyBird.features"), use translateArray
   const translatedFeatures = Array.isArray(features)
     ? features.map((f) => maybeTranslate(t, f))
     : features
-      ? translateArray(t, features, 10) // Max 10 features
+      ? translateArray(t, features, 10)
       : [];
 
   return (
     <Card
       className={className}
-      style={{
-        position: 'relative',
-        ...(popular && {
-          boxShadow: 'var(--shadow-xl)',
-          transform: 'scale(1.05)',
-        }),
-      }}
+      style={popular ? POPULAR_CARD_STYLE : CARD_STYLE}
       title={
-        <div style={{ textAlign: 'center' }}>
-          <Stack align="center" style={{ marginBottom: 'var(--gap-md)' }}>
-            <Crown
-              className="dndev-size-touch"
-              style={{ color: 'var(--warning)' }}
-            />
+        <div style={TITLE_STYLE}>
+          <Stack align="center" style={CROWN_ROW_STYLE}>
+            <Crown className="dndev-size-touch" style={CROWN_STYLE} />
           </Stack>
           <Stack
             direction="row"
             align="center"
             justify="center"
             gap="tight"
-            style={{ fontSize: 'var(--font-size-2xl)' }}
+            style={NAME_STYLE}
           >
             {translatedName}
             {limitedTime && (
@@ -125,22 +163,10 @@ export function ProductCard({
               </Badge>
             )}
           </Stack>
-          <div
-            style={{
-              fontSize: 'var(--font-size-3xl)',
-              fontWeight: 700,
-              color: 'var(--primary)',
-            }}
-          >
-            {priceDisplay}
+          <div style={PRICE_STYLE}>
+            {price}
             {price !== 'Free' && (
-              <span
-                style={{
-                  fontSize: 'var(--font-size-lg)',
-                  fontWeight: 400,
-                  color: 'var(--muted-foreground)',
-                }}
-              >
+              <span style={PRICE_NOTE_STYLE}>
                 {intervalText} {t('billing:components.productCard.exclVat')}
               </span>
             )}
@@ -149,19 +175,11 @@ export function ProductCard({
       }
       subtitle={translatedDescription}
     >
-      <Stack as="ul" gap="tight" style={{ marginBottom: 'var(--gap-lg)' }}>
+      <Stack as="ul" gap="tight" style={FEATURES_STYLE}>
         {translatedFeatures.map((feature, index) => (
           <Stack as="li" key={index} direction="row" align="start">
-            <Check
-              className="dndev-size-md"
-              style={{
-                color: 'var(--success)',
-                marginInlineEnd: 'var(--gap-md)',
-                marginTop: '0.125rem',
-                flexShrink: 0,
-              }}
-            />
-            <span style={{ fontSize: 'var(--font-size-sm)' }}>{feature}</span>
+            <Check className="dndev-size-md" style={CHECK_STYLE} />
+            <span style={FEATURE_STYLE}>{feature}</span>
           </Stack>
         ))}
       </Stack>
@@ -197,12 +215,13 @@ export function ProductCard({
             name,
             price,
             currency,
-            priceId: priceId!, // Subscriptions require priceId (price_data not supported)
+            priceId: priceId!,
             tier: 'pro',
             duration: '1year',
             metadata,
             allowPromotionCodes,
           }}
+          allowPromotionCodes={allowPromotionCodes}
           successUrl={successUrl}
           cancelUrl={cancelUrl}
           variant={popular ? 'primary' : 'outline'}
@@ -213,22 +232,9 @@ export function ProductCard({
         </SubscriptionButton>
       )}
       {popular && (
-        <div
-          style={{
-            position: 'absolute',
-            top: '-0.75rem',
-            left: '50%',
-            transform: 'translateX(-50%)',
-          }}
-        >
+        <div style={POPULAR_BADGE_STYLE}>
           <Badge variant={BADGE_VARIANT.DEFAULT}>
-            <Crown
-              style={{
-                width: '0.75rem',
-                height: '0.75rem',
-                marginInlineEnd: '0.25rem',
-              }}
-            />
+            <Crown style={POPULAR_CROWN_STYLE} />
             {t('billing:components.productCard.mostPopular')}
           </Badge>
         </div>

@@ -1,5 +1,3 @@
-// packages/features/billing/src/components/StripeCheckoutButton.tsx
-
 /**
  * @fileoverview StripeCheckoutButton component
  * @description Unified Stripe checkout button component
@@ -14,8 +12,8 @@ import { useState } from 'react';
 import { Button, cn, type ButtonProps } from '@donotdev/components';
 import {
   useTranslation,
-  isDev,
   redirectToExternalUrlWithErrorHandling,
+  useOverlay,
   type CheckoutLineItemInput,
   type CheckoutMode,
 } from '@donotdev/core';
@@ -34,7 +32,7 @@ export interface StripeCheckoutButtonProps extends Omit<
   lineItems?: CheckoutLineItemInput[];
   /** Payment mode. Sent to the server; selects the default label (purchase / subscribe). Ignored for StripeOrder. */
   mode: CheckoutMode;
-  /** Stripe price ID (fixed pricing mode). Must match the back config priceId when it has one. */
+  /** Stripe price ID the page shows. Must match the back config priceId, the one charged. */
   priceId?: string;
   /** Currency code (dynamic pricing mode). Omitted: the back config currency. */
   currency?: string;
@@ -103,7 +101,7 @@ export function StripeCheckoutButton({
   mode,
   successUrl,
   cancelUrl,
-  metadata = {},
+  metadata,
   allowPromotionCodes = true,
   variant = 'primary',
   className,
@@ -118,6 +116,7 @@ export function StripeCheckoutButton({
   const authState = useBillingAuth();
   const checkout = useStripeBilling('checkout', authState);
   const status = useStripeBilling('status', authState);
+  const hideRedirectOverlay = useOverlay('hideRedirectOverlay');
   const loading = status === 'initializing';
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -129,13 +128,10 @@ export function StripeCheckoutButton({
       : t('components.buttons.subscribe'));
 
   const handleClick = async () => {
-    // Validate: a config key (server-resolved price) or priceId required
-    const hasConfigKey = !!(configKey || metadata.billingConfigKey);
+    const hasConfigKey = !!(configKey || metadata?.billingConfigKey);
     if (!hasConfigKey && !priceId) {
       onError?.(
-        new Error(
-          'StripeCheckoutButton: configKey or priceId required'
-        )
+        new Error('StripeCheckoutButton: configKey or priceId required')
       );
       return;
     }
@@ -155,16 +151,16 @@ export function StripeCheckoutButton({
         allowPromotionCodes,
       });
 
-      if (result.sessionUrl) {
-        await redirectToExternalUrlWithErrorHandling(
-          result.sessionUrl,
-          {},
-          'Failed to redirect to payment page'
-        );
-      } else if (isDev()) {
-        console.warn('[StripeCheckoutButton] No session URL returned', result);
+      if (!result.sessionUrl) {
+        throw new Error(result.error || t('errors.no_checkout_url'));
       }
+      await redirectToExternalUrlWithErrorHandling(
+        result.sessionUrl,
+        {},
+        t('errors.checkout_failed')
+      );
     } catch (err) {
+      hideRedirectOverlay();
       onError?.(err instanceof Error ? err : new Error('Checkout failed'));
     } finally {
       setIsSubmitting(false);
@@ -172,17 +168,15 @@ export function StripeCheckoutButton({
   };
 
   return (
-    <>
-      <Button
-        {...buttonProps}
-        onClick={handleClick}
-        disabled={disabled || loading || isSubmitting}
-        variant={variant}
-        className={cn('dndev-w-full', className)}
-        icon={icon}
-      >
-        {loading || isSubmitting ? defaultLoadingText : defaultChildren}
-      </Button>
-    </>
+    <Button
+      {...buttonProps}
+      onClick={handleClick}
+      disabled={disabled || loading || isSubmitting}
+      variant={variant}
+      className={cn('dndev-w-full', className)}
+      icon={icon}
+    >
+      {loading || isSubmitting ? defaultLoadingText : defaultChildren}
+    </Button>
   );
 }

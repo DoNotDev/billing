@@ -1,5 +1,3 @@
-// packages/features/billing/src/components/index.ts
-
 /**
  * @fileoverview Billing components
  * @description Stripe billing and subscription UI components

@@ -1,5 +1,4 @@
 'use client';
-// packages/features/billing/src/components/SecurityNotice.tsx
 
 /**
  * @fileoverview Security Notice Component
@@ -15,6 +14,8 @@ import { useState, useEffect } from 'react';
 
 import { Card, Button, BUTTON_VARIANT, Stack } from '@donotdev/components';
 import { useTranslation } from '@donotdev/core';
+
+const DISMISSED_KEY = 'billing-security-notice-dismissed';
 
 /** Props for the SecurityNotice component. */
 export interface SecurityNoticeProps {
@@ -57,36 +58,20 @@ export function SecurityNotice({
   const { t } = useTranslation('billing');
   const [isDismissed, setIsDismissed] = useState(false);
 
-  // Check localStorage for dismissal state
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const dismissed = localStorage.getItem(
-          'billing-security-notice-dismissed'
-        );
-        if (dismissed === 'true') {
-          setIsDismissed(true);
-        }
-      } catch {
-        // localStorage may be unavailable (private browsing, storage quota, etc.)
-      }
-    }
+    try {
+      if (localStorage.getItem(DISMISSED_KEY) === 'true') setIsDismissed(true);
+    } catch {}
   }, []);
 
-  // Handle dismissal
   const handleDismiss = () => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('billing-security-notice-dismissed', 'true');
-      } catch {
-        // localStorage may be unavailable (private browsing, storage quota, etc.)
-      }
-    }
+    try {
+      localStorage.setItem(DISMISSED_KEY, 'true');
+    } catch {}
     setIsDismissed(true);
     onDismiss?.();
   };
 
-  // Don't render if dismissed or not visible (use prop directly for reactivity)
   if (!show || isDismissed) {
     return null;
   }
@@ -161,58 +146,4 @@ export function SecurityNotice({
       </div>
     </Card>
   );
-}
-
-/**
- * Hook to manage security notice dismissal state
- *
- * @returns Object with dismissal state and methods
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function useSecurityNotice() {
-  const [isDismissed, setIsDismissed] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const dismissed = localStorage.getItem(
-          'billing-security-notice-dismissed'
-        );
-        setIsDismissed(dismissed === 'true');
-      } catch {
-        // localStorage may be unavailable (private browsing, storage quota, etc.)
-      }
-    }
-  }, []);
-
-  const dismiss = () => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('billing-security-notice-dismissed', 'true');
-      } catch {
-        // localStorage may be unavailable (private browsing, storage quota, etc.)
-      }
-    }
-    setIsDismissed(true);
-  };
-
-  const reset = () => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem('billing-security-notice-dismissed');
-      } catch {
-        // localStorage may be unavailable (private browsing, storage quota, etc.)
-      }
-    }
-    setIsDismissed(false);
-  };
-
-  return {
-    isDismissed,
-    dismiss,
-    reset,
-  };
 }

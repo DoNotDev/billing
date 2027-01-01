@@ -14,9 +14,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const checkoutSpy = vi.fn(async (_options: Record<string, unknown>) => ({
   sessionId: 'cs_test',
-  sessionUrl: null,
+  sessionUrl: 'https://checkout.stripe.test/cs_test' as string | null,
   success: true,
 }));
+const redirectSpy = vi.hoisted(() => vi.fn(async () => {}));
+const hideOverlaySpy = vi.hoisted(() => vi.fn());
 let clickHandler: (() => Promise<void>) | undefined;
 
 vi.mock('@donotdev/components', () => ({
@@ -33,8 +35,8 @@ vi.mock('@donotdev/components', () => ({
 
 vi.mock('@donotdev/core', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
-  isDev: () => false,
-  redirectToExternalUrlWithErrorHandling: vi.fn(),
+  redirectToExternalUrlWithErrorHandling: redirectSpy,
+  useOverlay: () => hideOverlaySpy,
   maybeTranslate: (_t: unknown, s: string) => s,
   translateArray: () => [],
 }));
@@ -45,9 +47,8 @@ vi.mock('../useStripeBilling', () => ({
     method === 'checkout' ? checkoutSpy : 'ready',
 }));
 
-const { StripeCheckoutButton } = await import(
-  '../components/StripeCheckoutButton'
-);
+const { StripeCheckoutButton } =
+  await import('../components/StripeCheckoutButton');
 const { PurchaseButton } = await import('../components/PurchaseButton');
 const { SubscriptionButton } = await import('../components/SubscriptionButton');
 const { ProductCard } = await import('../components/ProductCard');
@@ -94,7 +95,11 @@ describe('checkout buttons: 0.1.x compatibility', () => {
   it('StripeCheckoutButton accepts configKey alone (server resolves the price)', async () => {
     const onError = vi.fn();
     await click(
-      <StripeCheckoutButton configKey="pro" mode="subscription" onError={onError} />
+      <StripeCheckoutButton
+        configKey="pro"
+        mode="subscription"
+        onError={onError}
+      />
     );
     expect(onError).not.toHaveBeenCalled();
     expect(lastOptions()).toMatchObject({
@@ -171,6 +176,39 @@ describe('checkout buttons: 0.1.x compatibility', () => {
       mode: 'subscription',
       allowPromotionCodes: true,
     });
+  });
+
+  it.each(['payment', 'subscription'] as const)(
+    'ProductCard forwards allowPromotionCodes={false} (%s)',
+    async (mode) => {
+      await click(
+        <ProductCard
+          configKey="pro"
+          id="pro"
+          name="Pro"
+          price="29€"
+          currency="EUR"
+          description=""
+          features={[]}
+          mode={mode}
+          priceId="price_pro"
+          allowPromotionCodes={false}
+        />
+      );
+      expect(lastOptions()).toMatchObject({ mode, allowPromotionCodes: false });
+    }
+  );
+
+  it('a refused redirect hides the overlay and reaches onError', async () => {
+    const refused = new Error('Invalid redirect URL');
+    redirectSpy.mockRejectedValueOnce(refused);
+    hideOverlaySpy.mockClear();
+    const onError = vi.fn();
+    await click(
+      <StripeCheckoutButton configKey="pro" mode="payment" onError={onError} />
+    );
+    expect(hideOverlaySpy).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(refused);
   });
 
   it('ProductCard forwards priceId and allowPromotionCodes', async () => {

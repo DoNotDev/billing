@@ -1,5 +1,3 @@
-// packages/features/billing/src/components/SubscriptionButton.tsx
-
 /**
  * @fileoverview SubscriptionButton component
  * @description Subscription button for recurring billing
@@ -68,7 +66,9 @@ export function SubscriptionButton({
       {...props}
       priceId={config.priceId}
       mode="subscription"
-      allowPromotionCodes={true}
+      allowPromotionCodes={
+        props.allowPromotionCodes ?? config.allowPromotionCodes
+      }
       metadata={{
         tier: config.tier,
         duration: config.duration,

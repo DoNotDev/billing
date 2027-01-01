@@ -13,12 +13,17 @@ VITE_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
 
 # .dndev.secrets (project root, gitignored)
 STRIPE_SECRET_KEY=<stripe_secret_key>
+FRONTEND_URL=https://yourapp.com  # The app's site: checkout and portal return only there
 STRIPE_WEBHOOK_SECRET=whsec_xxx  # From 'stripe listen' or Stripe Dashboard -> Webhooks
 ```
 
 **Stripe Dashboard:** Create products, copy Price IDs (`price_...`). StripeOrder items need no Stripe products: lines are priced by the app.
 
-**Request shape:** the client sends `billingConfigKey` (StripeOrder adds `lineItems: [{ productId, quantity }]`). The user always comes from the auth context. Single-price items (StripePayment / StripeSubscription) also accept the 0.1.x fields: `priceId` (must match the back config `priceId` when it has one; defaults to it) and `mode` (defaults to the item type). 0.1.x calls (`checkout({ priceId, mode, metadata: { billingConfigKey } })`) work unchanged.
+**Request shape:** the client sends `billingConfigKey` (StripeOrder adds `lineItems: [{ productId, quantity }]`). The user always comes from the auth context. Single-price items (StripePayment / StripeSubscription) are charged the back config's `priceId`; an item without one is refused. The browser never sets a price: a `priceId` it sends is only compared (another one is refused), and `mode` follows the item type.
+
+**Return URLs:** `successUrl` and `cancelUrl` sent by the browser must be on the app's own site, `FRONTEND_URL` (as the customer portal's). A server that calls `createCheckoutAlgorithm` itself writes its own URLs.
+
+**Cancellation:** the end of a subscription puts the user back on `free` and runs `onSubscriptionCancelled`, unless the user has another one by then (or a one-time purchase): then nothing changes.
 
 ---
 
@@ -65,10 +70,10 @@ await openCustomerPortal();
 **What happens automatically:**
 - Blocking fullscreen overlay during Firebase Functions cold start
 - Operation-specific messaging (checkout vs portal)
-- Translated in all 8 supported languages
+- Translated in all 13 supported languages
 - Clean removal on redirect or error
 
-**Optional:** Use `loading` state if you want to disable your own buttons:
+**Optional:** `loading` and `error` are shared by every `useStripeBilling` call. Use `loading` to disable your own buttons:
 ```tsx
 const loading = useStripeBilling('loading', authState);
 <Button disabled={loading}>Purchase</Button>
@@ -105,7 +110,7 @@ export const stripeBackConfig: StripeBackConfig = {
     currency: 'EUR',
     priceId: process.env.STRIPE_PRICE_PRO_PLAN!, // charged price
     tier: 'pro',
-    duration: '1month',
+    duration: '1month', // '1month' | '3months' | '6months' | '1year' | '2years' | 'lifetime'
     onSubscriptionCreated: async (userId, metadata) => { /* Grant features */ },
   },
 };

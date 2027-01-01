@@ -185,7 +185,6 @@ async function grantGitHubAccess(githubId: string, accessLevel: string) {
     // Update Firebase custom claims
     await updateUserClaims(githubId, {
       subscriptionTier: accessLevel,
-      githubAccess: true,
       accessGrantedAt: Date.now(),
     });
 
@@ -207,7 +206,6 @@ async function revokeGitHubAccess(githubId: string) {
     // Update Firebase custom claims
     await updateUserClaims(githubId, {
       subscriptionTier: 'free',
-      githubAccess: false,
       accessRevokedAt: Date.now(),
     });
 

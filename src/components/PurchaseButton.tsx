@@ -1,5 +1,3 @@
-// packages/features/billing/src/components/PurchaseButton.tsx
-
 /**
  * @fileoverview PurchaseButton component
  * @description One-time purchase button for Stripe frontend config integration
@@ -68,6 +66,9 @@ export function PurchaseButton({
       {...props}
       priceId={config.priceId}
       mode="payment"
+      allowPromotionCodes={
+        props.allowPromotionCodes ?? config.allowPromotionCodes
+      }
       metadata={{
         tier: config.tier,
         duration: config.duration,

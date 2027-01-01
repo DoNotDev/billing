@@ -1,5 +1,15 @@
 # @donotdev/billing
 
+## 0.5.3
+
+### Patch Changes
+
+- **`useStripeBilling('loading')` and `useStripeBilling('error')` follow every billing operation.** Each call of the hook kept its own state, so a button could not read the `loading` of the checkout it started, and `SubscriptionManager` never showed why a cancellation or a plan change failed. Every failed checkout is reported, not only the first. Migration: none; an error stays until the next operation or `clearError()`.
+
+- **`StripeCheckoutButton`:** the fullscreen overlay closes when the redirect is refused, and `onError` is called when billing is unavailable (nothing happened). Migration: none.
+
+- **`ProductCard`:** `allowPromotionCodes={false}` is respected for subscriptions. « /month » is translated (`billing:components.productCard.perMonth`), and `SubscriptionManager` writes plan prices in the plan's currency and the user's language (every currency but EUR showed « $ »). Migration: none.
+
 ## 0.5.0
 
 ### Patch Changes

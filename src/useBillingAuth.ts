@@ -1,5 +1,3 @@
-// packages/features/billing/src/useBillingAuth.ts
-
 /**
  * @fileoverview Safe auth state hook for billing components
  * @description Provides BillingAuthState internally so billing components
@@ -21,8 +19,6 @@ import { FEATURE_STATUS } from '@donotdev/core';
 
 import type { BillingAuthState } from './useStripeBilling';
 
-// Sync named import — undefined if the package is not installed.
-// Decision made ONCE at module load time, never changes.
 const realUseAuth = useAuth as
   | (<K extends keyof import('@donotdev/core').AuthAPI>(
       key: K
